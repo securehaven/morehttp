@@ -1,5 +1,11 @@
 # morehttp: HTTP utilities for Go
 
+## Getting started
+
+```sh
+go get -u github.com/securehaven/morehttp
+```
+
 ## Server
 
 A wrapper for the standard http.Server that implements a graceful shutdown.
