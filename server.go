@@ -12,16 +12,18 @@ import (
 )
 
 type Server struct {
-	server     *http.Server
-	logger     *slog.Logger
-	isShutdown chan bool
+	server           *http.Server
+	logger           *slog.Logger
+	shutdownDuration time.Duration
+	isShutdown       chan bool
 }
 
 func NewServer(s *http.Server, opts ...ServerOption) *Server {
 	server := &Server{
-		server:     s,
-		logger:     slog.Default(),
-		isShutdown: make(chan bool, 1),
+		server:           s,
+		logger:           slog.Default(),
+		shutdownDuration: 10 * time.Second,
+		isShutdown:       make(chan bool, 1),
 	}
 
 	for _, opt := range opts {
@@ -54,7 +56,7 @@ func (s *Server) ListenAndServe(h http.Handler) error {
 }
 
 func (s *Server) gracefulShutdown() error {
-	ctx, release := context.WithTimeout(context.Background(), 10*time.Second)
+	ctx, release := context.WithTimeout(context.Background(), s.shutdownDuration)
 	channel := make(chan os.Signal, 1)
 
 	signal.Notify(channel, syscall.SIGINT, syscall.SIGTERM)
